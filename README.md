@@ -185,6 +185,10 @@ Quote the argument — otherwise the shell splits it into several arguments:
 python3 src/lowlight_enhancement.py "/home/me/My Photos/night shot.jpg"
 ```
 
+Forgetting the quotes no longer breaks the run: if the first argument alone is not an
+existing file, the script joins the remaining arguments back together with spaces. Quoting
+is still the reliable habit.
+
 `~` is expanded automatically. Tips:
 
 - Drag the file from your file manager onto the terminal instead of typing the path.
@@ -197,7 +201,7 @@ python3 src/lowlight_enhancement.py "/home/me/My Photos/night shot.jpg"
 Use the absolute path to the script:
 
 ```bash
-python3 "/home/muhibali/Documents/Default Project/Portfolio Projects by Muhib Ali/Image-Enhancement/src/lowlight_enhancement.py" ~/Pictures/night.jpg
+python3 "/home/muhibali/Documents/Default-Project/Portfolio-Projects-by-Muhib-Ali/Image-Enhancement/src/lowlight_enhancement.py" ~/Pictures/night.jpg
 ```
 
 The script always writes its figures into the project's `analysis/figures/`, regardless

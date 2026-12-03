@@ -82,6 +82,25 @@ def display_path(path: Path) -> str:
         return str(path)
 
 
+def explicit_path_from_args(args: list[str]) -> str | None:
+    """Turn the command-line arguments into a single image path.
+
+    It is easy to forget the quotes around a path that contains spaces, in
+    which case the shell hands us the path in pieces (e.g. "/home/me/Default",
+    "Project/photo.jpg"). If the first argument alone is not an existing file,
+    the arguments are rejoined with spaces so the run still works.
+    """
+    if not args:
+        return None
+
+    first = Path(args[0]).expanduser()
+    if len(args) == 1 or first.is_file():
+        return args[0]
+
+    # The path was probably split by the shell; put it back together.
+    return " ".join(args)
+
+
 def find_input_image(explicit_path: str | None) -> Path | None:
     """Return the image to analyse, or None if none can be found.
 
@@ -91,7 +110,12 @@ def find_input_image(explicit_path: str | None) -> Path | None:
     if explicit_path:
         path = Path(explicit_path).expanduser().resolve()
         if not path.is_file():
-            raise FileNotFoundError(f"Image not found: {path}")
+            raise FileNotFoundError(
+                f"Image not found: {path}\n"
+                "Tip: put the path in quotes so spaces are not treated as "
+                "separate arguments, e.g."
+                '\n  python3 src/lowlight_enhancement.py "/home/me/My Photos/night.jpg"'
+            )
         return path
 
     candidates = sorted(
@@ -305,7 +329,7 @@ def plot_histograms(images: list[np.ndarray]) -> plt.Figure:
 # --------------------------------------------------------------------------- #
 
 def main(argv: list[str]) -> int:
-    explicit = argv[1] if len(argv) > 1 else None
+    explicit = explicit_path_from_args(argv[1:])
     path = find_input_image(explicit)
 
     # --- 1. Load and preprocess ------------------------------------------- #
