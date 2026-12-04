@@ -1,0 +1,50 @@
+/* Design tokens for the Low-Light Lab interface.
+   Kept in one place so every component shares the same palette, spacing,
+   radii, and motion. Dark by default: the subject matter is night imagery. */
+
+:root {
+  color-scheme: dark;
+
+  /* Typography */
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue',
+    Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono',
+    monospace;
+
+  /* Colour: near-black canvas with a warm city-lights accent */
+  --color-canvas: #07080b;
+  --color-canvas-raised: #0b0e13;
+  --color-surface: rgba(17, 22, 31, 0.72);
+  --color-surface-strong: #10151d;
+  --color-border: rgba(148, 163, 184, 0.14);
+  --color-border-strong: rgba(148, 163, 184, 0.28);
+
+  --color-text: #e9eef5;
+  --color-text-muted: #93a1b5;
+  --color-text-subtle: #64748b;
+
+  --color-accent: #f2b45c;
+  --color-accent-strong: #ffc978;
+  --color-accent-soft: rgba(242, 180, 92, 0.12);
+  --color-accent-line: rgba(242, 180, 92, 0.32);
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 18px 44px -24px rgba(0, 0, 0, 0.9);
+  --shadow-glow: 0 0 90px -34px rgba(242, 180, 92, 0.55);
+
+  /* Layout */
+  --container-max: 1180px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --header-height: 4.5rem;
+  --section-gap: clamp(4rem, 9vw, 7rem);
+
+  /* Motion */
+  --transition: 180ms ease;
+}
