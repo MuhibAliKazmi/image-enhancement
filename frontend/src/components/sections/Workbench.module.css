@@ -211,6 +211,14 @@
   border-top: 1px solid var(--color-border);
 }
 
+.resultActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
 .resultLine {
   display: flex;
   flex-wrap: wrap;

@@ -12,6 +12,7 @@ import type {
   MethodId,
 } from '../../types/enhancement'
 import { ComparisonSlider } from '../workbench/ComparisonSlider'
+import { DownloadButton } from '../workbench/DownloadButton'
 import { ImageUploader } from '../workbench/ImageUploader'
 import { MethodSelector } from '../workbench/MethodSelector'
 import { ParameterControls } from '../workbench/ParameterControls'
@@ -126,14 +127,21 @@ function ResultStage({ result }: { result: EnhancementResult }) {
       </div>
 
       <div className={styles.resultFooter}>
-        <p className={styles.resultLine}>
-          <span>
-            {result.source.width} × {result.source.height} px
-          </span>
-          <span>{describeParams(result)}</span>
-          <span>{result.elapsedMs.toFixed(1)} ms</span>
-          {result.source.resized ? <span>resized to 1600 px</span> : null}
-        </p>
+        <div className={styles.resultActions}>
+          <p className={styles.resultLine}>
+            <span>
+              {result.source.width} × {result.source.height} px
+            </span>
+            <span>{describeParams(result)}</span>
+            <span>{result.elapsedMs.toFixed(1)} ms</span>
+            {result.source.resized ? <span>resized to 1600 px</span> : null}
+          </p>
+          <DownloadButton
+            dataUrl={enhanced.image}
+            sourceFilename={result.source.filename}
+            method={method.id}
+          />
+        </div>
         <StatsComparison
           original={original.stats}
           enhanced={enhanced.stats}
