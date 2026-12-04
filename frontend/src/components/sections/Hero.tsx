@@ -61,7 +61,7 @@ export function Hero() {
 
           <p className={styles.note}>
             <span className={styles.noteDot} aria-hidden="true" />
-            Foundation build — the upload and enhancement controls arrive next.
+            Upload is live — the enhancement controls arrive in the next stage.
           </p>
         </div>
 

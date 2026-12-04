@@ -2,7 +2,7 @@ import { SiteFooter } from './components/layout/SiteFooter'
 import { SiteHeader } from './components/layout/SiteHeader'
 import { Hero } from './components/sections/Hero'
 import { MethodsOverview } from './components/sections/MethodsOverview'
-import { WorkbenchShell } from './components/sections/WorkbenchShell'
+import { Workbench } from './components/sections/Workbench'
 import styles from './App.module.css'
 
 function App() {
@@ -14,7 +14,7 @@ function App() {
       <SiteHeader />
       <main id="main" className={styles.main}>
         <Hero />
-        <WorkbenchShell />
+        <Workbench />
         <MethodsOverview />
       </main>
       <SiteFooter />

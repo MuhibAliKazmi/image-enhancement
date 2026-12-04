@@ -28,6 +28,10 @@
   --color-accent-soft: rgba(242, 180, 92, 0.12);
   --color-accent-line: rgba(242, 180, 92, 0.32);
 
+  --color-danger: #f08a8a;
+  --color-danger-soft: rgba(240, 138, 138, 0.1);
+  --color-danger-line: rgba(240, 138, 138, 0.32);
+
   /* Radii */
   --radius-sm: 8px;
   --radius-md: 14px;
