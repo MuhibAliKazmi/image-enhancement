@@ -5,18 +5,27 @@
  * cannot run.
  */
 
+import type { EnhancementParams, MethodId } from '../types/enhancement'
+
 export type MethodSpec = {
   label: string
   value: string
 }
 
 export type EnhancementMethod = {
-  id: 'linear' | 'histogram' | 'clahe'
+  id: MethodId
   index: string
   name: string
   badge: string
   description: string
   specs: MethodSpec[]
+}
+
+/** Defaults mirror the constants in src/lowlight_enhancement.py. */
+export const DEFAULT_ENHANCEMENT_PARAMS: EnhancementParams = {
+  beta: 60,
+  clipLimit: 2.0,
+  tileGridSize: 8,
 }
 
 export const ENHANCEMENT_METHODS: EnhancementMethod[] = [

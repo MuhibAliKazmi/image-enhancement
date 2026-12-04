@@ -5,9 +5,15 @@
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  grid-template-columns: minmax(280px, 370px) minmax(0, 1fr);
   gap: 1.25rem;
   align-items: start;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
 .panel {
@@ -37,15 +43,51 @@
   text-transform: uppercase;
 }
 
+.runButton {
+  width: 100%;
+  margin-top: 1.15rem;
+  padding: 0.7rem 1.25rem;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: #1a1206;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition:
+    background var(--transition),
+    border-color var(--transition),
+    opacity var(--transition);
+}
+
+.runButton:hover:not(:disabled) {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-strong);
+}
+
+.runButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.runHint {
+  margin-top: 0.6rem;
+  color: var(--color-text-subtle);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
 .stage {
   display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   min-height: 28rem;
 }
 
 .stageFrame {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  width: 100%;
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -78,10 +120,31 @@
   white-space: nowrap;
 }
 
+.resultMeta {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.delta {
+  flex-shrink: 0;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--color-accent-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
 .imageWrap {
+  position: relative;
   display: grid;
   flex: 1;
   place-items: center;
+  min-height: 18rem;
   padding: clamp(0.75rem, 2vw, 1.25rem);
   background:
     radial-gradient(ellipse at center, rgba(28, 38, 52, 0.35), transparent 70%),
@@ -90,10 +153,40 @@
 
 .imageWrap img {
   max-width: 100%;
-  max-height: 34rem;
+  max-height: 32rem;
   border-radius: 4px;
   object-fit: contain;
   box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.9);
+}
+
+.processingOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  background: rgba(5, 7, 11, 0.6);
+  backdrop-filter: blur(2px);
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid rgba(233, 238, 245, 0.18);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .stageFooter {
@@ -101,6 +194,32 @@
   border-top: 1px solid var(--color-border);
   color: var(--color-text-subtle);
   font-size: 0.78rem;
+}
+
+.resultFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.resultLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.errorBanner {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--color-danger-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 0.85rem;
 }
 
 .emptyStage {
@@ -142,7 +261,7 @@
   font-size: 0.85rem;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
   .layout {
     grid-template-columns: 1fr;
   }

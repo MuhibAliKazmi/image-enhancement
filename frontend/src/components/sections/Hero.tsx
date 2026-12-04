@@ -61,7 +61,7 @@ export function Hero() {
 
           <p className={styles.note}>
             <span className={styles.noteDot} aria-hidden="true" />
-            Upload is live — the enhancement controls arrive in the next stage.
+            Upload any night image and run the three classical methods locally.
           </p>
         </div>
 
