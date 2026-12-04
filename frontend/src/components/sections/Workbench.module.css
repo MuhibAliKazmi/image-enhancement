@@ -159,6 +159,13 @@
   box-shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.9);
 }
 
+.compareWrap {
+  padding: clamp(0.75rem, 2vw, 1.1rem);
+  background:
+    radial-gradient(ellipse at center, rgba(28, 38, 52, 0.35), transparent 70%),
+    #06080c;
+}
+
 .processingOverlay {
   position: absolute;
   inset: 0;
