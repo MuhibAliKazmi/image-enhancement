@@ -45,11 +45,6 @@ export function SiteHeader() {
             Methods
           </a>
         </nav>
-
-        <p className={styles.status}>
-          <span className={styles.statusDot} aria-hidden="true" />
-          Preview build
-        </p>
       </div>
     </header>
   )

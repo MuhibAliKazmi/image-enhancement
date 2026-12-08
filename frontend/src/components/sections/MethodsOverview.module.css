@@ -20,17 +20,11 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  backdrop-filter: blur(8px);
-  transition:
-    transform var(--transition),
-    border-color var(--transition),
-    background var(--transition);
+  transition: border-color var(--transition);
 }
 
 .card:hover {
   border-color: var(--color-accent-line);
-  background: rgba(20, 26, 36, 0.82);
-  transform: translateY(-2px);
 }
 
 .head {

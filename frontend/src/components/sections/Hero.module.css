@@ -23,7 +23,6 @@
 
 .highlight {
   color: var(--color-accent);
-  text-shadow: 0 0 36px rgba(242, 180, 92, 0.28);
 }
 
 .lead {
@@ -67,13 +66,6 @@
   border-radius: 50%;
   background: var(--color-accent);
   box-shadow: 0 0 0 4px var(--color-accent-soft);
-  animation: pulse 2.8s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  50% {
-    box-shadow: 0 0 0 7px rgba(242, 180, 92, 0.05);
-  }
 }
 
 /* Comparison concept preview */
@@ -90,7 +82,7 @@
   isolation: isolate;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md), var(--shadow-glow);
+  box-shadow: var(--shadow-md);
 }
 
 .frame::after {
@@ -138,7 +130,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   background: rgba(5, 7, 11, 0.72);
-  backdrop-filter: blur(6px);
+
   color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: 0.6rem;

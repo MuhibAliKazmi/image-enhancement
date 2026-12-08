@@ -29,8 +29,8 @@ function ComparisonPreview() {
         </span>
       </div>
       <figcaption>
-        Comparison concept — the working before / after view arrives with the
-        comparison feature.
+        Illustration of the before / after comparison. Upload your own image in
+        the workbench below to see a real result.
       </figcaption>
     </figure>
   )
