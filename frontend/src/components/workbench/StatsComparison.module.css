@@ -1,0 +1,37 @@
+.stats {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 0.75rem;
+  padding: 0.28rem 0;
+}
+
+.head {
+  color: var(--color-text-subtle);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.head span:not(:first-child),
+.value {
+  text-align: right;
+}
+
+.label {
+  color: var(--color-text-subtle);
+}
+
+.value {
+  color: var(--color-text-muted);
+}
+
+.enhanced {
+  color: var(--color-text);
+}
