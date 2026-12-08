@@ -73,6 +73,12 @@ export async function enhanceImage(
   }
 
   if (!response.ok) {
+    if (response.status === 502 || response.status === 503) {
+      throw new ApiError(
+        'Could not reach the enhancement server. Make sure the Python API is running on port 8000 (python3 src/api.py).',
+        response.status,
+      )
+    }
     throw new ApiError(await readErrorMessage(response), response.status)
   }
 
