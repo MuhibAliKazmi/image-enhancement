@@ -38,9 +38,13 @@ frontend/
 │   ├── components/
 │   │   ├── layout/                 # SiteHeader, SiteFooter
 │   │   ├── sections/               # Hero, WorkbenchShell, MethodsOverview
-│   │   └── ui/                     # shared icons and SectionHeading
+│   │   ├── ui/                     # shared icons and SectionHeading
+│   │   └── workbench/              # upload, controls, comparison slider, stats, download
 │   ├── data/methods.ts             # metadata mirroring the Python methods
-│   └── styles/                     # design tokens + global base styles
+│   ├── hooks/                      # useImageUpload, useEnhancement
+│   ├── lib/                        # api client, file validation, download helpers
+│   ├── styles/                     # design tokens + global base styles
+│   └── types/                      # shared TypeScript types
 └── vite.config.ts
 ```
 
@@ -55,6 +59,6 @@ frontend/
 
 ## Status
 
-Foundation build: layout, theming, and the static methods overview. Image upload,
-the Python API integration, enhancement controls, comparison, and download are
-being added incrementally on separate feature branches.
+Complete workbench: drag-and-drop image upload with validation and preview,
+enhancement controls for every method, interactive before/after comparison slider,
+stats comparison, and enhanced-image download — all wired to the local Flask API.

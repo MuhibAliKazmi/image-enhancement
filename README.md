@@ -316,7 +316,9 @@ network access; the images are already in the repository.
 .
 ├── src/
 │   ├── lowlight_enhancement.py   # main analysis script — enhancement, metrics, figures
+│   ├── api.py                    # local Flask API wrapping the enhancement functions
 │   └── fetch_dataset.py          # dataset acquisition from Wikimedia Commons
+├── frontend/                     # React + TypeScript workbench (Vite)
 ├── data/
 │   └── original/                 # 17 low-light input images
 ├── analysis/
