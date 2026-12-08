@@ -48,7 +48,7 @@ export function SiteHeader() {
 
         <p className={styles.status}>
           <span className={styles.statusDot} aria-hidden="true" />
-          Foundation build
+          Preview build
         </p>
       </div>
     </header>
