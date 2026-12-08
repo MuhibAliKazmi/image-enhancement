@@ -11,6 +11,7 @@ import type {
   EnhancementResult,
   MethodId,
 } from '../../types/enhancement'
+import { ComparisonSlider } from '../workbench/ComparisonSlider'
 import { ImageUploader } from '../workbench/ImageUploader'
 import { MethodSelector } from '../workbench/MethodSelector'
 import { ParameterControls } from '../workbench/ParameterControls'
@@ -105,6 +106,7 @@ function ResultStage({ result }: { result: EnhancementResult }) {
   return (
     <div className={styles.stageFrame}>
       <div className={styles.stageHeader}>
+        <span className={styles.stageLabel}>Compare</span>
         <span className={styles.stageLabel}>Enhanced</span>
         <span className={styles.resultMeta}>
           <span className={styles.delta}>
@@ -115,6 +117,12 @@ function ResultStage({ result }: { result: EnhancementResult }) {
         </span>
       </div>
 
+      <div className={styles.compareWrap}>
+        <ComparisonSlider
+          originalSrc={original.image}
+          enhancedSrc={enhanced.image}
+          width={result.source.width}
+          height={result.source.height}
       <div className={styles.imageWrap}>
         <img
           src={enhanced.image}
