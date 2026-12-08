@@ -107,6 +107,7 @@ function ResultStage({ result }: { result: EnhancementResult }) {
     <div className={styles.stageFrame}>
       <div className={styles.stageHeader}>
         <span className={styles.stageLabel}>Compare</span>
+        <span className={styles.stageLabel}>Enhanced</span>
         <span className={styles.resultMeta}>
           <span className={styles.delta}>
             {contrastDelta >= 0 ? '+' : ''}
@@ -122,6 +123,10 @@ function ResultStage({ result }: { result: EnhancementResult }) {
           enhancedSrc={enhanced.image}
           width={result.source.width}
           height={result.source.height}
+      <div className={styles.imageWrap}>
+        <img
+          src={enhanced.image}
+          alt={`Enhanced result using ${methodName}`}
         />
       </div>
 
