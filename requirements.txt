@@ -1,0 +1,7 @@
+# Analysis pipeline
+numpy>=1.26
+opencv-python>=4.8
+matplotlib>=3.8
+
+# Local web API
+Flask>=3.0,<4

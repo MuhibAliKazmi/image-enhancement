@@ -245,6 +245,53 @@ Files, named after the input image's filename stem:
 
 ---
 
+## Web API
+
+The React workbench in `frontend/` talks to a small local Flask API. The API is a
+thin transport layer: it imports `linear_brightness`,
+`global_histogram_equalization`, `clahe` and `contrast_stats` from
+`src/lowlight_enhancement.py` and does not alter the analysis pipeline.
+
+### Install
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### Run
+
+```bash
+python3 src/api.py                 # http://127.0.0.1:8000
+HOST=0.0.0.0 PORT=9000 python3 src/api.py   # optional overrides
+```
+
+### Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Status, supported method ids, upload and size limits |
+| `POST` | `/api/enhance` | Enhance one uploaded image |
+
+`POST /api/enhance` takes `multipart/form-data`:
+
+| Field | Required | Values | Default |
+|---|---|---|---|
+| `image` | yes | JPEG, PNG, BMP, TIFF | — |
+| `method` | yes | `linear`, `histogram`, `clahe` | — |
+| `beta` | no | integer 0–255 (`linear`) | 60 |
+| `clipLimit` | no | 0.5–10.0 (`clahe`) | 2.0 |
+| `tileGridSize` | no | integer 2–16 (`clahe`) | 8 |
+
+The JSON response includes the grayscale original and the enhanced image as PNG
+data URLs, mean / standard deviation / min / max / clipped percentage for both,
+the resolved method parameters, and server processing time. Uploads are capped
+at 16 MB; images longer than 1600 px on their longest edge are downscaled with
+`INTER_AREA` before processing to keep the response browser-friendly.
+
+---
+
 ## Dataset
 
 `data/original/` holds 17 low-light images (NASA / ISS night-time Earth observation and
