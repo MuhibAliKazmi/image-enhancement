@@ -37,7 +37,7 @@ frontend/
 │   ├── main.tsx                    # React entry point
 │   ├── components/
 │   │   ├── layout/                 # SiteHeader, SiteFooter
-│   │   ├── sections/               # Hero, WorkbenchShell, MethodsOverview
+│   │   ├── sections/               # Hero, Workbench, MethodsOverview
 │   │   ├── ui/                     # shared icons and SectionHeading
 │   │   └── workbench/              # upload, controls, comparison slider, stats, download
 │   ├── data/methods.ts             # metadata mirroring the Python methods

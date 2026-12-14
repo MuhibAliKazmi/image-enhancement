@@ -42,3 +42,10 @@ desktop.ini
 # Generated artefacts that are not part of the source
 analysis/figures/scratch/
 results/*.tmp
+
+# Personal study notes (not to be pushed)
+notes.md
+notes.md.*
+
+# Freebuff metadata
+.freebuff/
