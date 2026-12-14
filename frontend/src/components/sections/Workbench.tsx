@@ -11,8 +11,10 @@ import type {
   EnhancementResult,
   MethodId,
 } from '../../types/enhancement'
+import { AllMethodsComparison } from '../workbench/AllMethodsComparison'
 import { ComparisonSlider } from '../workbench/ComparisonSlider'
 import { DownloadButton } from '../workbench/DownloadButton'
+import { HistogramChart } from '../workbench/HistogramChart'
 import { ImageUploader } from '../workbench/ImageUploader'
 import { MethodSelector } from '../workbench/MethodSelector'
 import { ParameterControls } from '../workbench/ParameterControls'
@@ -145,6 +147,14 @@ function ResultStage({ result }: { result: EnhancementResult }) {
         <StatsComparison
           original={original.stats}
           enhanced={enhanced.stats}
+        />
+        <HistogramChart
+          original={original.histogram ?? []}
+          enhanced={enhanced.histogram ?? []}
+        />
+        <AllMethodsComparison
+          entries={result.allMethods ?? []}
+          sourceFilename={result.source.filename}
         />
       </div>
     </div>

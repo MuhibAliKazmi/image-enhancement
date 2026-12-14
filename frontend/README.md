@@ -39,7 +39,7 @@ frontend/
 │   │   ├── layout/                 # SiteHeader, SiteFooter
 │   │   ├── sections/               # Hero, Workbench, MethodsOverview
 │   │   ├── ui/                     # shared icons and SectionHeading
-│   │   └── workbench/              # upload, controls, comparison slider, stats, download
+│   │   └── workbench/              # upload, controls, comparison slider, stats, histogram chart, compare-all, download
 │   ├── data/methods.ts             # metadata mirroring the Python methods
 │   ├── hooks/                      # useImageUpload, useEnhancement
 │   ├── lib/                        # api client, file validation, download helpers
@@ -61,4 +61,7 @@ frontend/
 
 Complete workbench: drag-and-drop image upload with validation and preview,
 enhancement controls for every method, interactive before/after comparison slider,
-stats comparison, and enhanced-image download — all wired to the local Flask API.
+stats comparison, a live histogram chart for the original and enhanced images,
+a “Compare all methods” section (original + all 3 methods, with download
+each, plus one overlaid histogram), and
+enhanced-image download — all wired to the local Flask API.
