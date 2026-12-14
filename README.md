@@ -1,157 +1,170 @@
 # Classical Low-Light Image Enhancement
 
-A comparative study of three **classical, non-learning** low-light image enhancement
-techniques implemented with OpenCV and NumPy, evaluated on real night-time imagery.
+![Comparison figures](analysis/figures/07_iss_city_lights_egypt_s_nile_river_stretches_is_pictured_at_n_comparison.png)
 
-No deep learning, no pretrained models, no AI APIs — every result below comes from
-pixel arithmetic, histogram mapping, or local histogram equalisation.
+A study of three classical low-light enhancement methods. The code uses
+OpenCV and NumPy only. It does not use deep learning, a trained model, or an
+AI service.
 
-| Method | Operation | One-line idea |
-|---|---|---|
-| Linear Brightness | `cv2.add(gray, 60)` | Shift every pixel up by a constant |
-| Global Histogram Equalization | `cv2.equalizeHist()` | Stretch the global histogram over 0–255 |
-| CLAHE | `cv2.createCLAHE(2.0, (8, 8))` | Equalise locally, under a contrast limit |
+You can use the project in two ways:
 
----
+1. Run the Python script. It prints numbers and saves figures.
+2. Use the web workbench. It runs a local Flask API and a React page. You
+   upload an image, pick one method, change its values, and compare the
+   result with the original.
 
-## Results at a glance
+| Method | ID in the API and the web page | Operation | Idea in one line |
+|---|---|---|---|
+| Linear Brightness | `linear` | `cv2.add(gray, 60)` | Add one constant to all pixels |
+| Global Histogram Equalization | `histogram` | `cv2.equalizeHist()` | Spread the whole histogram over 0–255 |
+| CLAHE | `clahe` | `cv2.createCLAHE(2.0, (8, 8))` | Equalize small tiles, with a contrast limit |
 
-Run on `data/original/07_iss_city_lights_egypt_s_nile_river_stretches_is_pictured_at_n.jpg`
-(1600×1067, the darkest image in the dataset):
+## Results
 
-| Method | Mean | Std dev (contrast) | vs. original | Min | Max | Pixels clipped |
+These results use the darkest image in the dataset:
+`data/original/07_iss_city_lights_egypt_s_nile_river_stretches_is_pictured_at_n.jpg`
+(1600×1067).
+
+| Method | Mean | Std dev (contrast) | Change in std dev | Min | Max | Clipped pixels |
 |---|---:|---:|---:|---:|---:|---:|
 | Original | 7.25 | 20.36 | — | 0 | 255 | 4.56 % |
 | Linear Brightness (+60) | 67.24 | 20.19 | −0.8 % | 60 | 255 | 0.10 % |
 | Global Histogram Equalization | 147.99 | 67.10 | **+229.6 %** | 0 | 255 | 4.75 % |
 | CLAHE (clip=2.0, tile=8×8) | 17.31 | 28.44 | +39.7 % | 1 | 255 | 0.00 % |
 
-**Reading the numbers.** Standard deviation of pixel intensities is used as the
-contrast metric.
+Std dev means a measure of spread. In this project, a higher std dev means
+more contrast. Clipped pixels are pixels at 0 or 255. The original image
+already has 4.56 %, so that part is not made by this code.
 
-- **Linear brightness** raises the mean from 7 to 67 but leaves the spread almost
-  untouched (−0.8 %). Adding a constant translates the histogram; it does not widen
-  it. The image looks brighter, not more detailed, and 0.10 % of pixels saturate at 255.
-- **Global equalisation** produces by far the largest standard deviation, but most of
-  that gain is amplified sensor noise in the flat sky region — the histogram is spread
-  across the full range regardless of whether the content there is signal or noise.
-- **CLAHE** improves contrast by a moderate, controlled amount (+39.7 %) while keeping
-  the mean low and clipping nothing, because the CDF slope is capped per tile.
+- **Linear Brightness** makes the image brighter. It does not make more
+  detail. The mean rises from 7.25 to 67.24, but the std dev stays almost
+  the same.
+- **Global Histogram Equalization** gives the largest contrast gain. It also
+  makes noise in flat areas, such as the sky, much stronger.
+- **CLAHE** gives a smaller gain, but it is controlled. It clips no pixels
+  in this test.
 
-The "clipped" column counts pixels pinned at 0 or 255. The original image's 4.56 %
-is pre-existing clipping in the source data, not something the pipeline introduced.
-
-### Visual comparison
-
-![Four-panel comparison](analysis/figures/07_iss_city_lights_egypt_s_nile_river_stretches_is_pictured_at_n_comparison.png)
-
-### Histogram comparison
-
-The top row shows one histogram per method; the bottom panel overlays all four, making
-the conceptual shift visible — the original's mass sits at intensity ≈ 0, linear
-brightness translates it to ≈ 60, global equalisation smears it across the entire
-range, and CLAHE widens the occupied band while staying dark.
+![Visual comparison](analysis/figures/07_iss_city_lights_egypt_s_nile_river_stretches_is_pictured_at_n_comparison.png)
 
 ![Histogram comparison](analysis/figures/07_iss_city_lights_egypt_s_nile_river_stretches_is_pictured_at_n_histograms.png)
 
----
+## How to run the web workbench
 
-## How it works
+Use this way if you want to try your own image in the browser. You need two
+terminals: one for the Python API, and one for the web page.
 
-Everything lives in one script, `src/lowlight_enhancement.py`, with four stages.
+### 1. Install Python
 
-### 1. Load and preprocess
+Python 3.10 or a newer version is required.
 
-The image is decoded straight to single-channel 8-bit grayscale with
-`cv2.imread(path, cv2.IMREAD_GRAYSCALE)` — grayscale is required by the assignment and
-makes all three methods operate on the same 0–255 domain.
-
-With no argument, the script scans `data/original/`, reads each candidate's mean
-luminance, and picks the **darkest** image, so the default demo is always the hardest
-case. An explicit path overrides this.
-
-If the folder contains no readable image, a synthetic underexposed image is generated
-from NumPy (seeded, so it is reproducible) and written to
-`data/original/synthetic_dark.png`. It has a faint gradient background (20–45), four
-Gaussian light blobs, low-frequency structure, and mild Gaussian noise — enough detail
-for the contrast-limited method to show a difference.
-
-### 2. The three enhancement methods
-
-**Method 1 — Linear brightness** (`linear_brightness`)
-
-```python
-enhanced = cv2.add(gray, 60)
-```
-
-A constant `BETA = 60` is added to every pixel. `cv2.add` **saturates** at 255 rather
-than wrapping around like a plain `uint8` NumPy addition (`gray + 60` would wrap bright
-pixels to near-black). Clipping is therefore possible and is measured and reported:
-pixels already above 195 become 255 and their detail is lost. 60 was chosen because
-the dataset's images have a mean luminance of roughly 7–27, so it lifts the shadows
-into a visible range without saturating most of the frame.
-
-**Method 2 — Global histogram equalization** (`global_histogram_equalization`)
-
-```python
-enhanced = cv2.equalizeHist(gray)
-```
-
-Builds the image's cumulative distribution and remaps each intensity through it, so the
-occupied histogram is spread over the full 0–255 range. It is *global*: a single mapping
-is applied to every pixel, so a large flat dark region (sky, water) gets stretched just
-as aggressively as a detailed region, amplifying its noise.
-
-**Method 3 — CLAHE** (`clahe`)
-
-```python
-enhanced = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
-```
-
-Contrast Limited Adaptive Histogram Equalization divides the image into an 8×8 grid of
-tiles and equalises each tile independently, which adapts to local content. The
-`clipLimit` caps how much any single histogram bin may contribute, limiting the CDF
-slope and therefore limiting noise amplification. OpenCV blends tile boundaries
-bilinearly so no visible seams appear.
-
-### 3. Metrics
-
-`contrast_stats()` computes, for all four images:
-
-| Statistic | Why it matters |
-|---|---|
-| Mean | Whether the image was actually brightened |
-| Standard deviation | The contrast metric required by the project |
-| Min / Max | Whether the full dynamic range is being used |
-| Clipped pixels (%) | Information destroyed by saturation |
-
-`print_metrics()` prints a table and adds the percentage change in standard deviation
-relative to the original.
-
-### 4. Figures
-
-- `plot_comparison()` — a 2×2 grid: Original, Linear Brightness, Global Hist Eq, CLAHE.
-  Each panel is titled with its method and its mean/std, using `vmin=0, vmax=255` so the
-  four images are directly comparable rather than auto-normalised.
-- `plot_histograms()` — one histogram per method, plus a full-width overlaid panel.
-
-Both are saved to `analysis/figures/` and then shown interactively when a GUI backend
-is available.
-
----
-
-## How to run it for any image
-
-### Requirements
-
-- Python 3.10+
-- `opencv-python`, `numpy`, `matplotlib`
+From the project root:
 
 ```bash
-pip install opencv-python numpy matplotlib
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-### Quick start
+`requirements.txt` has NumPy, OpenCV, Matplotlib, and Flask.
+
+### 2. Start the API
+
+In the first terminal, from the project root:
+
+```bash
+python3 src/api.py
+```
+
+The API runs at <http://127.0.0.1:8000>.
+
+You can change the address like this:
+
+```bash
+HOST=0.0.0.0 PORT=9000 python3 src/api.py
+```
+
+If you start the API on another port, the web page cannot find it by
+default (the Vite proxy is fixed to port 8000). For another port, add
+`VITE_API_BASE_URL` before you start the web page. For example, on Linux
+and macOS:
+```bash
+VITE_API_BASE_URL=http://127.0.0.1:9000/api npm run dev
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:VITE_API_BASE_URL="http://127.0.0.1:9000/api"; npm run dev
+```
+
+### 3. Install and start the web page
+
+In the second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Node.js 20.19 or a newer version, or 22.12 or a newer version, is required.
+This is set by Vite 8.
+
+Open <http://localhost:5173> in your browser.
+
+Then:
+
+1. Upload, drag, or drop an image. JPEG, PNG, BMP, and TIFF are accepted.
+   The size limit is 16 MB.
+2. Pick a method: Linear Brightness, Global Histogram Equalization, or
+   CLAHE.
+3. Change the values. Linear Brightness has a slider from 0 to 255.
+   CLAHE has a clip limit from 0.5 to 10.0 and a tile grid from a set:
+   2, 4, 6, 8, 12, or 16. Global Histogram Equalization has no values to
+   change.
+4. Click **Enhance image**. Compare the original and the result with the
+   slider. Read the stats, and download the enhanced PNG file.
+
+The dev server sends `/api` requests to the Flask API on port 8000. This is
+set in `frontend/vite.config.ts`. You do not need a CORS setting for this
+normal case.
+
+If the browser shows a server error, the API is probably not running.
+Start it with `python3 src/api.py`.
+
+### Build the web page for use
+
+```bash
+cd frontend
+npm run build
+npm run preview
+```
+
+The preview page runs at <http://localhost:4173>. It also uses the Vite
+proxy to port 8000. The API is still needed for enhancement.
+
+Other frontend commands:
+
+| Command | Use |
+|---|---|
+| `npm run dev` | Start the page for work at http://localhost:5173 |
+| `npm run build` | Check types and build the page |
+| `npm run typecheck` | Check TypeScript only |
+| `npm run preview` | Serve the built page at http://localhost:4173 |
+
+See `frontend/README.md` for the frontend file list and rules.
+
+## How to run the Python script
+
+Use this way if you want the console numbers and the saved figures.
+
+### Install
+
+```bash
+pip install -r requirements.txt
+```
+
+### Run with no argument
 
 From the project root:
 
@@ -159,73 +172,53 @@ From the project root:
 python3 src/lowlight_enhancement.py
 ```
 
-This analyses the darkest image in `data/original/` and writes both figures.
+The script picks the darkest readable image in `data/original/`. It runs
+all three methods. It prints the stats table. It saves two figures.
 
-### Any image you want
+If `data/original/` has no readable image, the script makes a synthetic
+dark image with NumPy. It saves that image as
+`data/original/synthetic_dark.png`. The seed is fixed, so the result is
+the same each time.
 
-Pass the image path as the **first and only positional argument**:
+### Run with your image
+
+Pass one image path as the first argument:
 
 ```bash
 python3 src/lowlight_enhancement.py /path/to/your/image.jpg
 ```
 
-The file does **not** have to be inside this project, and it does not need to be a
-night photo — the three methods run on any grayscale-convertible image:
+The image does not need to be in this project. It does not need to be a
+night photo. JPEG, PNG, BMP, and TIFF are accepted. One image runs at a
+time.
 
-```bash
-python3 src/lowlight_enhancement.py ~/Pictures/sunset.png
-python3 src/lowlight_enhancement.py "data/original/15_dark_landscape_the_aurora_borealis_adds_green_hue_to_night_s.jpg"
-```
-
-### Paths with spaces or special characters
-
-Quote the argument — otherwise the shell splits it into several arguments:
+For a path with spaces, use quotes:
 
 ```bash
 python3 src/lowlight_enhancement.py "/home/me/My Photos/night shot.jpg"
 ```
 
-Forgetting the quotes no longer breaks the run: if the first argument alone is not an
-existing file, the script joins the remaining arguments back together with spaces. Quoting
-is still the reliable habit.
-
-`~` is expanded automatically. Tips:
-
-- Drag the file from your file manager onto the terminal instead of typing the path.
-- Tab completion works — type a few characters and press <kbd>Tab</kbd>.
-- Relative paths resolve from your current shell directory, so either `cd` into the
-  project first (as above) or use an absolute path.
-
-### Running from any directory
-
-Use the absolute path to the script:
+You can also start the script from any folder with its full path:
 
 ```bash
-python3 "/home/muhibali/Documents/Default-Project/Portfolio-Projects-by-Muhib-Ali/Image-Enhancement/src/lowlight_enhancement.py" ~/Pictures/night.jpg
+python3 "/full/path/to/Image-Enhancement/src/lowlight_enhancement.py" ~/Pictures/night.jpg
 ```
 
-The script always writes its figures into the project's `analysis/figures/`, regardless
-of where you run it from.
+Figures go to the project's `analysis/figures/` folder in all cases.
 
-### Headless machines / SSH / no display
-
-On a server or over SSH there is no window to show plots in. Force the non-interactive
-Agg backend so the script only writes PNG files:
+On a server with no screen, force the non-interactive backend:
 
 ```bash
 MPLBACKEND=Agg python3 src/lowlight_enhancement.py ~/Pictures/night.jpg
 ```
 
-(Windows PowerShell: `$env:MPLBACKEND="Agg"; python src\lowlight_enhancement.py image.jpg`)
+On Windows PowerShell:
 
-### Supported formats
+```powershell
+$env:MPLBACKEND="Agg"; python src\lowlight_enhancement.py image.jpg
+```
 
-`.jpg` `.jpeg` `.png` `.bmp` `.tif` `.tiff` — anything OpenCV can decode. One image per
-run; run it again with a different path to compare another image.
-
-### What you get
-
-Console output:
+The console shows output like this:
 
 ```text
 Loaded data/original/07_iss_city_lights_egypt_s_nile_river_stretches_is_pictured_at_n.jpg (1600x1067, mean=7.3)
@@ -238,105 +231,194 @@ Saved visual comparison  -> analysis/figures/07_..._comparison.png
 Saved histogram comparison -> analysis/figures/07_..._histograms.png
 ```
 
-Files, named after the input image's filename stem:
+Files are named with the input image name:
 
 - `analysis/figures/<image_name>_comparison.png`
 - `analysis/figures/<image_name>_histograms.png`
 
----
+## How it works
+
+All image work is in `src/lowlight_enhancement.py`.
+
+### 1. Load the image
+
+The script reads the image in grayscale with
+`cv2.imread(path, cv2.IMREAD_GRAYSCALE)`. The result is one 8-bit channel
+with values from 0 to 255.
+
+With no argument, the script scans `data/original/`, reads the mean for
+each readable image, and picks the darkest one.
+
+### 2. Run the three methods
+
+**Linear Brightness** (`linear_brightness`)
+
+```python
+enhanced = cv2.add(gray, 60)
+```
+
+`BETA = 60` is added to each pixel. `cv2.add` stops at 255. It does not
+wrap to a low value as a plain NumPy `uint8` addition does. Pixels above
+195 become 255, so detail is lost there.
+
+**Global Histogram Equalization** (`global_histogram_equalization`)
+
+```python
+enhanced = cv2.equalizeHist(gray)
+```
+
+One mapping is made for the whole image. It spreads the histogram over
+0–255. Flat dark areas are stretched as much as detailed areas, so noise
+grows there too.
+
+**CLAHE** (`clahe`)
+
+```python
+enhanced = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)).apply(gray)
+```
+
+CLAHE divides the image into 8×8 tiles. It equalizes each tile. The
+`clipLimit` of 2.0 limits the slope, so noise growth is limited. OpenCV
+mixes the tile borders, so seams do not show.
+
+### 3. Read the metrics
+
+`contrast_stats()` reads these values for the original and each result:
+
+| Value | What it shows |
+|---|---|
+| Mean | Whether the image got brighter |
+| Std dev | Contrast (the main metric of this project) |
+| Min / Max | Whether the full range 0–255 is used |
+| Clipped pixels (%) | Detail lost at 0 or 255 |
+
+`print_metrics()` prints the table and the percent change in std dev.
+
+### 4. Save the figures
+
+- `plot_comparison()` saves a 2×2 grid: Original, Linear Brightness,
+  Global Histogram Equalization, CLAHE. Each panel uses `vmin=0,
+  vmax=255`, so the four panels use the same brightness scale.
+- `plot_histograms()` saves one histogram for each method, and one panel
+  with all four histograms together.
 
 ## Web API
 
-The React workbench in `frontend/` talks to a small local Flask API. The API is a
-thin transport layer: it imports `linear_brightness`,
-`global_histogram_equalization`, `clahe` and `contrast_stats` from
-`src/lowlight_enhancement.py` and does not alter the analysis pipeline.
+`src/api.py` is a small Flask API. It imports `linear_brightness`,
+`global_histogram_equalization`, `clahe`, and `contrast_stats` from
+`src/lowlight_enhancement.py`. It does not copy the image logic. The
+script and the web page use the same functions.
 
-### Install
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-### Run
-
-```bash
-python3 src/api.py                 # http://127.0.0.1:8000
-HOST=0.0.0.0 PORT=9000 python3 src/api.py   # optional overrides
-```
-
-### Endpoints
-
-| Method | Path | Purpose |
+| Method | Path | Use |
 |---|---|---|
-| `GET` | `/api/health` | Status, supported method ids, upload and size limits |
+| `GET` | `/api/health` | Status, method IDs, and limits |
 | `POST` | `/api/enhance` | Enhance one uploaded image |
 
-`POST /api/enhance` takes `multipart/form-data`:
+`POST /api/enhance` uses `multipart/form-data`:
 
 | Field | Required | Values | Default |
 |---|---|---|---|
-| `image` | yes | JPEG, PNG, BMP, TIFF | — |
-| `method` | yes | `linear`, `histogram`, `clahe` | — |
-| `beta` | no | integer 0–255 (`linear`) | 60 |
-| `clipLimit` | no | 0.5–10.0 (`clahe`) | 2.0 |
-| `tileGridSize` | no | integer 2–16 (`clahe`) | 8 |
+| `image` | Yes | JPEG, PNG, BMP, TIFF | — |
+| `method` | Yes | `linear`, `histogram`, `clahe` | — |
+| `beta` | No | Integer 0–255, for `linear` | 60 |
+| `clipLimit` | No | Number 0.5–10.0, for `clahe` | 2.0 |
+| `tileGridSize` | No | Integer 2–16, for `clahe` | 8 |
 
-The JSON response includes the grayscale original and the enhanced image as PNG
-data URLs, mean / standard deviation / min / max / clipped percentage for both,
-the resolved method parameters, and server processing time. Uploads are capped
-at 16 MB; images longer than 1600 px on their longest edge are downscaled with
-`INTER_AREA` before processing to keep the response browser-friendly.
+The web page only sends tile sizes 2, 4, 6, 8, 12, and 16. The API
+accepts any integer from 2 to 16.
 
----
+The JSON reply has the grayscale original and the enhanced image as PNG
+data URLs. It has mean, std dev, min, max, and clipped percent for both
+images. It has the method values that were used, the source size, a
+`resized` flag, and the server time in `elapsedMs`.
+
+Limits:
+
+- Upload size: 16 MB. A larger file gets a 413 error.
+- Long edge: if the image is longer than 1600 px, the API resizes it with
+  `INTER_AREA` before it runs a method.
+- Bad input gets a 400 error with an `error` message in JSON.
+
+Test the health check:
+
+```bash
+curl http://127.0.0.1:8000/api/health
+```
+
+CORS is allowed only for the Vite dev and preview origins:
+`localhost:5173`, `127.0.0.1:5173`, `localhost:4173`, and
+`127.0.0.1:4173`. Set `FLASK_DEBUG=1` to turn on Flask debug mode.
 
 ## Dataset
 
-`data/original/` holds 17 low-light images (NASA / ISS night-time Earth observation and
-aurora landscapes). 16 of them are documented in `dataset_sources.csv`, which records
-the Wikimedia Commons file page, author, licence, licence URL, and the measured
-brightness statistics for each.
+`data/original/` has 17 images. 16 images came from Wikimedia Commons.
+They are listed in `dataset_sources.csv` with the source page, author,
+licence, licence URL, size, and brightness stats. All 16 are public domain
+or CC0.
 
-All documented images are **public domain or CC0**, so they can be redistributed with
-this project. Provenance is kept in the CSV for attribution.
+One image has no row in the CSV:
+`15_japan_tokyo_night.jpg`. It is an extra file in the folder. It is not
+documented there, so do not treat the CSV as a full list of the folder.
 
-`dataset_sources.csv` was produced by `src/fetch_dataset.py`, which searches Wikimedia
-Commons for openly licensed night imagery, downloads 1920 px-wide copies, measures
-brightness, and keeps the darkest candidates that still contain real structure
-(mean ≤ 95, std ≥ 18, 99th percentile ≥ 90). Re-running it is optional and requires
-network access; the images are already in the repository.
+`src/fetch_dataset.py` made the CSV. It searches Wikimedia Commons for
+openly licensed night images and downloads them. It keeps images with
+mean ≤ 95, std ≥ 18, and 99th percentile ≥ 90. It also limits the stored
+size to a 1600 px long edge. In the current code, the download size in the
+docstring and the search request is 1920 px wide.
 
----
+That script needs network access, and it needs the `requests` package.
+`requests` is not in `requirements.txt`. Install it for this script only:
+
+```bash
+pip install requests
+python3 src/fetch_dataset.py
+```
+
+Running it again is optional. The images are already in the repository.
+Note that the script writes files and rewrites `dataset_sources.csv`.
 
 ## Project structure
 
 ```text
 .
 ├── src/
-│   ├── lowlight_enhancement.py   # main analysis script — enhancement, metrics, figures
-│   ├── api.py                    # local Flask API wrapping the enhancement functions
-│   └── fetch_dataset.py          # dataset acquisition from Wikimedia Commons
-├── frontend/                     # React + TypeScript workbench (Vite)
-├── data/
-│   └── original/                 # 17 low-light input images
-├── analysis/
-│   └── figures/                  # generated comparison + histogram PNGs
-├── results/                      # scratch space for metric exports
-└── dataset_sources.csv           # per-image provenance and labels
+│   ├── lowlight_enhancement.py   # CLI script: methods, metrics, figures
+│   ├── api.py                    # Flask API for the web workbench
+│   └── fetch_dataset.py          # Dataset download from Wikimedia Commons
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── layout/           # SiteHeader, SiteFooter
+│   │   │   ├── sections/         # Hero, Workbench, MethodsOverview
+│   │   │   ├── ui/               # Icons, SectionHeading
+│   │   │   └── workbench/        # Upload, controls, slider, stats, download
+│   │   ├── data/methods.ts       # Method names and default values
+│   │   ├── hooks/                # useImageUpload, useEnhancement
+│   │   ├── lib/                  # api.ts, fileValidation.ts, download.ts
+│   │   ├── styles/               # tokens.css, global.css
+│   │   └── types/                # Shared TypeScript types
+│   └── vite.config.ts            # Dev/preview ports and /api proxy
+├── data/original/                # 17 input images
+├── analysis/figures/             # Saved comparison and histogram PNGs
+├── results/                      # Scratch space in the repo
+├── dataset_sources.csv           # Source and licence data for 16 images
+├── requirements.txt              # Python packages
+└── README.md
 ```
 
----
+## Limits
 
-## Notes and limitations
+- **Grayscale only.** Colour processing is out of scope.
+- **CLI values are fixed.** In the CLI script, `BETA = 60`,
+  `clipLimit = 2.0`, and the tile grid is 8×8. The web workbench can
+  change these values per request.
+- **No ground truth.** The metrics show brightness, contrast, and
+  clipping. They do not show true visual quality. No well-exposed
+  reference image exists for these scenes.
+- **Global equalization is a baseline.** Its std dev gain is mostly noise
+  in flat regions. Do not read it as the best result.
 
-- **Grayscale only.** Colour processing (e.g. CLAHE on the L channel of LAB) is out of
-  scope; the assignment requires grayscale input.
-- **Fixed parameters.** `BETA = 60` and `clipLimit = 2.0` are hard-coded defaults tuned
-  for this dark dataset. Bright inputs will saturate under +60; edit the constants at
-  the top of the script to adapt them.
-- **No quantitative ground truth.** The metrics measure contrast and clipping, not
-  perceptual quality; no reference "well-exposed" image exists for these scenes.
-- **Global equalization is included as a baseline, not a recommendation** — its standard
-  deviation gain is largely noise amplification.
+## Files for study notes
+
+`notes.md` is a personal study file. It is listed in `.gitignore`, so do
+not use it as a project file.
