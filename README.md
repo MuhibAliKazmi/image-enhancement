@@ -123,7 +123,11 @@ Then:
    2, 4, 6, 8, 12, or 16. Global Histogram Equalization has no values to
    change.
 4. Click **Enhance image**. Compare the original and the result with the
-   slider. Read the stats, and download the enhanced PNG file.
+   slider. Read the stats and the histogram chart, and download the
+   enhanced PNG file. Below the chart, a **Compare all methods** section
+   shows the original and all three methods side by side, with one
+   overlaid histogram for all four — the same comparison the script
+   saves in `analysis/figures/`, drawn live for your image.
 
 The dev server sends `/api` requests to the Flask API on port 8000. This is
 set in `frontend/vite.config.ts`. You do not need a CORS setting for this
@@ -329,8 +333,16 @@ accepts any integer from 2 to 16.
 
 The JSON reply has the grayscale original and the enhanced image as PNG
 data URLs. It has mean, std dev, min, max, and clipped percent for both
-images. It has the method values that were used, the source size, a
+images. It also has a `histogram` field for both images: 256 pixel counts,
+one for each intensity 0–255. The workbench draws both histograms in one
+chart. It has the method values that were used, the source size, a
 `resized` flag, and the server time in `elapsedMs`.
+
+The reply also has `allMethods`: the original and all three enhanced
+versions, each as a PNG data URL with its own stats and 256-bin histogram.
+Those three methods use the fixed script defaults (beta 60, CLAHE clip
+2.0, tile 8×8), not your chosen values. The workbench uses this field for
+the 4-way compare section.
 
 Limits:
 
@@ -391,7 +403,7 @@ Note that the script writes files and rewrites `dataset_sources.csv`.
 │   │   │   ├── layout/           # SiteHeader, SiteFooter
 │   │   │   ├── sections/         # Hero, Workbench, MethodsOverview
 │   │   │   ├── ui/               # Icons, SectionHeading
-│   │   │   └── workbench/        # Upload, controls, slider, stats, download
+│   │   │   └── workbench/        # Upload, controls, slider, stats, histogram, compare-all, download
 │   │   ├── data/methods.ts       # Method names and default values
 │   │   ├── hooks/                # useImageUpload, useEnhancement
 │   │   ├── lib/                  # api.ts, fileValidation.ts, download.ts

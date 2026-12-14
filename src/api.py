@@ -17,8 +17,11 @@ POST /api/enhance  (multipart/form-data)
     tileGridSize    optional  integer 2-16           (clahe, default 8)
 
 The response contains the grayscale original and the enhanced result as PNG
-data URLs, plus contrast statistics for both, so a browser can preview,
-compare and download the output.
+data URLs, plus contrast statistics and 256-bin histograms for both,
+so a browser can preview, compare, and download the output. It also
+returns ``allMethods``: the original and all three enhanced versions
+-- each with an image, statistics, and histogram -- so the browser can
+show the same 4-way comparison the CLI draws in ``analysis/figures``.
 
 Run
 ---
@@ -165,11 +168,17 @@ def _encode_png(image: np.ndarray) -> str:
     return f"data:image/png;base64,{payload}"
 
 
-def _stats_table(original: np.ndarray, enhanced: np.ndarray) -> list[dict]:
+def _histogram(image: np.ndarray) -> list[int]:
+    """256 pixel counts, one for each intensity 0-255."""
+    counts = np.bincount(image.ravel(), minlength=256)
+    return [int(count) for count in counts[:256]]
+
+
+def _stats_table(images: list[np.ndarray]) -> list[dict]:
     """Reuse the CLI's statistics so the API and console stay consistent."""
-    stats = contrast_stats([original, enhanced])
+    stats = contrast_stats(images)
     summaries = []
-    for index in range(2):
+    for index in range(len(images)):
         summaries.append(
             {
                 "mean": round(float(stats["Mean"][index]), 2),
@@ -180,6 +189,49 @@ def _stats_table(original: np.ndarray, enhanced: np.ndarray) -> list[dict]:
             }
         )
     return summaries
+
+
+def _all_methods(gray: np.ndarray) -> list[dict]:
+    """Original + all 3 methods, like the CLI figure (same defaults)."""
+    images = [
+        gray,
+        linear_brightness(gray, BETA),
+        global_histogram_equalization(gray),
+        clahe(gray),
+    ]
+    entries = [
+        {
+            "id": "original",
+            "name": "Original",
+            "image": _encode_png(images[0]),
+        },
+        {
+            "id": "linear",
+            "name": METHOD_NAMES["linear"],
+            "image": _encode_png(images[1]),
+            "params": {"beta": BETA},
+        },
+        {
+            "id": "histogram",
+            "name": METHOD_NAMES["histogram"],
+            "image": _encode_png(images[2]),
+            "params": {},
+        },
+        {
+            "id": "clahe",
+            "name": METHOD_NAMES["clahe"],
+            "image": _encode_png(images[3]),
+            "params": {
+                "clipLimit": CLAHE_CLIP_LIMIT,
+                "tileGridSize": CLAHE_TILE_GRID[0],
+            },
+        },
+    ]
+    stats = _stats_table(images)
+    for entry, image, entry_stats in zip(entries, images, stats):
+        entry["stats"] = entry_stats
+        entry["histogram"] = _histogram(image)
+    return entries
 
 
 # --------------------------------------------------------------------------- #
@@ -222,7 +274,7 @@ def enhance():
     enhanced = _apply_method(gray, method, params)
     elapsed_ms = round((time.perf_counter() - started) * 1000, 1)
 
-    original_stats, enhanced_stats = _stats_table(gray, enhanced)
+    original_stats, enhanced_stats = _stats_table([gray, enhanced])
 
     return jsonify(
         {
@@ -237,8 +289,17 @@ def enhance():
                 "name": METHOD_NAMES[method],
                 "params": params,
             },
-            "original": {"image": _encode_png(gray), "stats": original_stats},
-            "enhanced": {"image": _encode_png(enhanced), "stats": enhanced_stats},
+            "original": {
+                "image": _encode_png(gray),
+                "stats": original_stats,
+                "histogram": _histogram(gray),
+            },
+            "enhanced": {
+                "image": _encode_png(enhanced),
+                "stats": enhanced_stats,
+                "histogram": _histogram(enhanced),
+            },
+            "allMethods": _all_methods(gray),
             "elapsedMs": elapsed_ms,
         }
     )
