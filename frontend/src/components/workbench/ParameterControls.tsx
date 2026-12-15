@@ -15,12 +15,7 @@ export function ParameterControls({
   onChange,
 }: ParameterControlsProps) {
   if (method === 'histogram') {
-    return (
-      <p className={styles.note}>
-        No parameters — the mapping is derived from the whole image&rsquo;s
-        cumulative distribution.
-      </p>
-    )
+    return <p className={styles.note}>No settings for this method.</p>
   }
 
   if (method === 'linear') {
@@ -40,13 +35,8 @@ export function ParameterControls({
             max={255}
             step={1}
             value={params.beta}
-            aria-describedby="beta-hint"
             onChange={(event) => onChange({ beta: Number(event.target.value) })}
           />
-          <p id="beta-hint" className={styles.hint}>
-            Values above {255 - params.beta} clip to white with a saturating
-            add.
-          </p>
         </div>
       </div>
     )
@@ -68,14 +58,10 @@ export function ParameterControls({
           max={10}
           step={0.1}
           value={params.clipLimit}
-          aria-describedby="clip-hint"
           onChange={(event) =>
             onChange({ clipLimit: Number(event.target.value) })
           }
         />
-        <p id="clip-hint" className={styles.hint}>
-          Higher limits raise local contrast and amplify noise.
-        </p>
       </div>
 
       <div className={styles.control}>
@@ -97,12 +83,7 @@ export function ParameterControls({
               {size} × {size}
             </option>
           ))}
-        </select>
-        <p className={styles.hint}>
-          Smaller tiles adapt more locally; larger tiles behave closer to a
-          global equalization.
-        </p>
+                </select>
       </div>
     </div>
-  )
-}
+  )}

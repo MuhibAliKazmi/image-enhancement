@@ -67,9 +67,6 @@ export function AllMethodsComparison({
     <section className={styles.section} aria-label="All methods comparison">
       <div className={styles.head}>
         <h4>Compare all methods</h4>
-        <span className={styles.note}>
-          Same image, all three methods (default settings)
-        </span>
       </div>
 
       <div className={styles.grid}>

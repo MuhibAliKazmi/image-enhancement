@@ -1,7 +1,16 @@
 import { useState } from 'react'
 import type { KeyboardEvent, MouseEvent } from 'react'
 
+import type { MethodId } from '../../types/enhancement'
 import styles from './HistogramChart.module.css'
+
+const ORIGINAL_COLOR = '#9aa7b8'
+
+const METHOD_COLORS: Record<MethodId, string> = {
+  linear: '#5b9bd5',
+  histogram: '#e05a4f',
+  clahe: '#4caf7d',
+}
 
 const BINS = 256
 const HEIGHT = 100
@@ -42,12 +51,15 @@ function percent(count: number, total: number): string {
 type HistogramChartProps = {
   original?: number[]
   enhanced?: number[]
+  method?: MethodId
 }
 
 export function HistogramChart({
   original = [],
   enhanced = [],
+  method = 'clahe',
 }: HistogramChartProps) {
+  const enhancedColor = METHOD_COLORS[method]
   const [hovered, setHovered] = useState<number | null>(null)
 
   const originalBins = toBins(original)
@@ -102,11 +114,17 @@ export function HistogramChart({
         <span>Histogram comparison</span>
         <span className={styles.legend} aria-hidden="true">
           <span className={styles.legendItem}>
-            <span className={`${styles.dot} ${styles.dotOriginal}`} />
+            <span
+              className={styles.dot}
+              style={{ background: ORIGINAL_COLOR }}
+            />
             Original
           </span>
           <span className={styles.legendItem}>
-            <span className={`${styles.dot} ${styles.dotEnhanced}`} />
+            <span
+              className={styles.dot}
+              style={{ background: enhancedColor }}
+            />
             Enhanced
           </span>
         </span>
@@ -138,18 +156,18 @@ export function HistogramChart({
             >
               <path
                 d={areaPath(originalBins, sharedPeak)}
-                fill="var(--color-text-muted)"
-                fillOpacity={0.18}
-                stroke="var(--color-text-muted)"
-                strokeWidth={0.8}
+                fill={ORIGINAL_COLOR}
+                fillOpacity={0.35}
+                stroke={ORIGINAL_COLOR}
+                strokeWidth={1.2}
                 vectorEffect="non-scaling-stroke"
               />
               <path
                 d={areaPath(enhancedBins, sharedPeak)}
-                fill="var(--color-accent)"
-                fillOpacity={0.22}
-                stroke="var(--color-accent)"
-                strokeWidth={0.8}
+                fill={enhancedColor}
+                fillOpacity={0.35}
+                stroke={enhancedColor}
+                strokeWidth={1.2}
                 vectorEffect="non-scaling-stroke"
               />
               <line

@@ -72,11 +72,10 @@ textarea {
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
 ::selection {
-  background: rgba(242, 180, 92, 0.3);
+  background: rgba(0, 0, 0, 0.12);
   color: var(--color-text);
 }
 
@@ -96,7 +95,7 @@ textarea {
   padding: 0.6rem 1rem;
   border-radius: var(--radius-sm);
   background: var(--color-accent);
-  color: #161006;
+  color: #ffffff;
   font-weight: 600;
   text-decoration: none;
   transform: translateY(-160%);

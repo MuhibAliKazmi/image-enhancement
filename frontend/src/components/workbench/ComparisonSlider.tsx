@@ -94,7 +94,7 @@ export function ComparisonSlider({
       </div>
 
       <figcaption className={styles.caption}>
-        <span>Drag the divider or use the arrow keys to compare.</span>
+        <span>Drag to compare.</span>
         <button
           type="button"
           className={styles.reset}

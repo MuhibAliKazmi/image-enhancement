@@ -12,7 +12,6 @@ import {
   formatFileSize,
   MAX_FILE_BYTES,
 } from '../../lib/fileValidation'
-import { UploadIcon } from '../ui/icons'
 import styles from './ImageUploader.module.css'
 
 type ImageUploaderProps = {
@@ -101,7 +100,7 @@ export function ImageUploader({
               {image.file.name}
             </p>
             <p className={styles.fileMeta}>
-              {formatFileSize(image.file.size)} · local preview
+              {formatFileSize(image.file.size)}
             </p>
           </div>
           <div className={styles.actions}>
@@ -129,11 +128,7 @@ export function ImageUploader({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
         >
-          <span className={styles.iconWrap} aria-hidden="true">
-            <UploadIcon width={22} height={22} />
-          </span>
-          <p className={styles.dropTitle}>Drop an image here</p>
-          <p className={styles.dropHint}>or choose a file from your device</p>
+          <p className={styles.dropTitle}>Drop an image here or browse</p>
           <button
             type="button"
             className={styles.primaryButton}

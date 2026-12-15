@@ -10,7 +10,7 @@
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: #05070a;
+  background: #f3f4f6;
 }
 
 .frame:focus-within {
@@ -41,7 +41,7 @@
   padding: 0.22rem 0.5rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: rgba(5, 7, 11, 0.88);
+  background: #ffffff;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: 0.58rem;
@@ -65,12 +65,7 @@
   bottom: 0;
   z-index: 2;
   width: 1px;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    rgba(242, 180, 92, 0.9),
-    transparent
-  );
+  background: var(--color-accent);
   pointer-events: none;
 }
 
@@ -83,9 +78,7 @@
   width: 2.55rem;
   height: 2.55rem;
   border: 1px solid var(--color-accent);
-  border-radius: 50%;
-  background: rgba(7, 8, 11, 0.92);
-  box-shadow: 0 0 16px rgba(242, 180, 92, 0.18);
+  background: #ffffff;
   color: var(--color-accent);
   transform: translate(-50%, -50%);
 }
