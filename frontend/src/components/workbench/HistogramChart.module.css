@@ -35,15 +35,6 @@
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-}
-
-.dotOriginal {
-  background: var(--color-text-muted);
-}
-
-.dotEnhanced {
-  background: var(--color-accent);
 }
 
 .svgWrap {
